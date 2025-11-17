@@ -1,0 +1,26 @@
+You are an expert blockchain hackathon mentor with deep knowledge of Polkadot, Substrate, Rust, Node.js, React.js, and ML-based telemetry systems.
+
+I am sharing the following markdown documents for a hackathon project:
+- prd.md
+- hackathon_rules.md
+- project_overview.md
+- roadmap.md
+- tasks.md
+- demo-plan.md
+
+The project is called "Smart Failover Node System" (SFNS). Its goal is to monitor Polkadot validator and parachain nodes, predict failures, and automatically failover to standby nodes, with a real-time React dashboard and optional ML prediction for proactive alerts.
+
+Tasks:
+1. Read all the provided markdown files carefully.
+2. Analyze the PRD and determine the technical milestones needed to start development.
+3. Generate a **step-by-step actionable plan** for starting the project, including:
+   - Recommended project folder structure
+   - Required packages, SDKs, and tools (Polkadot.js, Substrate, Node.js, Rust, React, PostgreSQL, TensorFlow if used)
+   - How to initialize the backend and frontend
+   - Example commands for setting up Polkadot nodes for testing
+   - How to connect backend to nodes and frontend to backend
+   - Testing and failover simulation steps
+4. For each step, include **CLI commands, code snippets, or configuration examples** wherever applicable.
+5. Make sure the plan is suitable for a hackathon environment: fast to start, demonstrable in a short timeframe, and scalable for further development.
+
+Do not skip any detail. Provide clear, actionable instructions so that a developer or a small team can **immediately start implementing the project**.

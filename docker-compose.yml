@@ -1,0 +1,154 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14-alpine
+    container_name: sfns-postgres
+    environment:
+      POSTGRES_DB: sfns_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts:/docker-entrypoint-initdb.d
+    networks:
+      - sfns-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sfns-backend
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: sfns_db
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+      JWT_SECRET: your_super_secret_jwt_key_change_in_production
+      POLKADOT_WS_ENDPOINT: ws://polkadot-node:9944
+      PARACHAIN_WS_ENDPOINT: ws://parachain-node:9945
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - sfns-network
+    restart: unless-stopped
+
+  # Frontend React App
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sfns-frontend
+    environment:
+      VITE_API_URL: http://localhost:5000/api
+      VITE_WS_URL: ws://localhost:5000
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - sfns-network
+    restart: unless-stopped
+
+  # Polkadot Relay Chain Node (for testing)
+  polkadot-node:
+    image: parity/polkadot:latest
+    container_name: sfns-polkadot-node
+    command: [
+      "--chain=polkadot",
+      "--ws-external",
+      "--rpc-external",
+      "--ws-port=9944",
+      "--rpc-port=9933",
+      "--validator",
+      "--name=SFNS-Relay"
+    ]
+    ports:
+      - "9944:9944"
+      - "9933:9933"
+    volumes:
+      - polkadot_data:/polkadot
+    networks:
+      - sfns-network
+    restart: unless-stopped
+
+  # Substrate Parachain Node (for testing)
+  parachain-node:
+    image: parity/substrate:latest
+    container_name: sfns-parachain-node
+    command: [
+      "--chain=local",
+      "--ws-external",
+      "--rpc-external",
+      "--ws-port=9945",
+      "--rpc-port=9934",
+      "--collator",
+      "--name=SFNS-Parachain"
+    ]
+    ports:
+      - "9945:9945"
+      - "9934:9934"
+    volumes:
+      - parachain_data:/substrate
+    networks:
+      - sfns-network
+    restart: unless-stopped
+
+  # Prometheus (optional monitoring)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: sfns-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - sfns-network
+    restart: unless-stopped
+
+  # Grafana (optional visualization)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: sfns-grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - sfns-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  polkadot_data:
+  parachain_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  sfns-network:
+    driver: bridge

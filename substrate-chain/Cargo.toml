@@ -1,0 +1,63 @@
+[package]
+name = "sfns-chain"
+version = "4.0.0"
+description = "SFNS Custom Blockchain - Substrate-based chain for failover management"
+authors = ["SFNS Team"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/your-username/sfns-polkatodcloud"
+
+[workspace]
+members = [
+    "node",
+    "pallets/*",
+    "runtime",
+]
+
+[profile.release]
+panic = "unwind"
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[workspace.dependencies]
+# Substrate dependencies
+frame-benchmarking = { version = "4.0.0", default-features = false, optional = true }
+frame-support = { version = "4.0.0", default-features = false }
+frame-system = { version = "4.0.0", default-features = false }
+frame-system-benchmarking = { version = "4.0.0", default-features = false, optional = true }
+frame-system-rpc-runtime-api = { version = "4.0.0", default-features = false }
+pallet-balances = { version = "4.0.0", default-features = false }
+pallet-timestamp = { version = "4.0.0", default-features = false }
+pallet-transaction-payment = { version = "4.0.0", default-features = false }
+pallet-transaction-payment-rpc-runtime-api = { version = "4.0.0", default-features = false }
+sp-api = { version = "4.0.0", default-features = false }
+sp-block-builder = { version = "4.0.0", default-features = false }
+sp-blockchain = { version = "4.0.0", default-features = false }
+sp-consensus-aura = { version = "0.10.0", default-features = false }
+sp-core = { version = "4.0.0", default-features = false }
+sp-inherents = { version = "4.0.0", default-features = false }
+sp-offchain = { version = "4.0.0", default-features = false }
+sp-runtime = { version = "4.0.0", default-features = false }
+sp-session = { version = "4.0.0", default-features = false }
+sp-std = { version = "4.0.0", default-features = false }
+sp-transaction-pool = { version = "4.0.0", default-features = false }
+sp-version = { version = "4.0.0", default-features = false }
+substrate-frame-rpc-system = { version = "4.0.0", default-features = false }
+substrate-frame-rpc-session = { version = "4.0.0", default-features = false }
+
+# Polkadot SDK
+polkadot-sdk = { version = "1.0", default-features = false }
+
+# Standard dependencies
+scale-codec = { package = "parity-scale-codec", version = "3.0.0", default-features = false }
+scale-info = { version = "2.1.1", default-features = false }
+serde = { version = "1.0", default-features = false, optional = true }
+
+[workspace.package]
+version = "4.0.0"
+authors = ["SFNS Team"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/your-username/sfns-polkatodcloud"
+
